@@ -2,7 +2,7 @@ const { rateLimit } = require('express-rate-limit');
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 menit
-  max: 5, // Batas normal setelah uji coba rate limit selesai
+  max: 100, // Batas normal setelah uji coba rate limit selesai
   standardHeaders: true,
   legacyHeaders: false,
   handler: (req, res) => {
