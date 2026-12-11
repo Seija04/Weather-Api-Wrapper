@@ -1,16 +1,27 @@
 require('dotenv').config();
 const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
 const { getWeather } = require('./controllers/weatherController');
 const rateLimiter = require('./middleware/ratelimiter');
 
 const app = express();
 
-// Percayai reverse proxy pertama (wajib untuk akurasi rate limiter saat deploy di cloud)
+// 1. Percayai reverse proxy pertama di cloud (Vercel)
 app.set('trust proxy', 1);
+
+// 2. Pasang HTTP Security Headers
+app.use(helmet());
+
+// 3. Konfigurasi CORS (izinkan akses publik khusus method GET)
+app.use(cors({
+  origin: '*',
+  methods: ['GET']
+}));
 
 app.use(express.json());
 
-// Pasang Rate Limiter secara global sebelum route
+// 4. Pasang Rate Limiter secara global sebelum route
 app.use(rateLimiter);
 
 // Root endpoint
