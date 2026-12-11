@@ -4,31 +4,62 @@ const helmet = require('helmet');
 const cors = require('cors');
 const { getWeather } = require('./controllers/weatherController');
 const rateLimiter = require('./middleware/ratelimiter');
+const redisClient = require('./config/redis');
 
 const app = express();
 
-// 1. Percayai reverse proxy pertama di cloud (Vercel)
 app.set('trust proxy', 1);
-
-// 2. Pasang HTTP Security Headers
 app.use(helmet());
-
-// 3. Konfigurasi CORS (izinkan akses publik khusus method GET)
 app.use(cors({
   origin: '*',
   methods: ['GET']
 }));
-
 app.use(express.json());
-
-// 4. Pasang Rate Limiter secara global sebelum route
 app.use(rateLimiter);
 
-// Root endpoint
+// Root Endpoint
 app.get('/', (req, res) => {
   res.status(200).json({
     message: 'Weather API is running'
   });
+});
+
+// Deep Health Check Endpoint
+app.get('/health', async (req, res) => {
+  try {
+    const redisPing = await redisClient.ping();
+    const isRedisHealthy = redisPing === 'PONG';
+
+    if (!isRedisHealthy) {
+      return res.status(503).json({
+        status: 'ERROR',
+        timestamp: new Date().toISOString(),
+        uptime: Math.floor(process.uptime()),
+        dependencies: {
+          redis: 'disconnected'
+        }
+      });
+    }
+
+    return res.status(200).json({
+      status: 'OK',
+      timestamp: new Date().toISOString(),
+      uptime: Math.floor(process.uptime()),
+      dependencies: {
+        redis: 'connected'
+      }
+    });
+  } catch (error) {
+    return res.status(503).json({
+      status: 'ERROR',
+      timestamp: new Date().toISOString(),
+      uptime: Math.floor(process.uptime()),
+      dependencies: {
+        redis: 'disconnected',
+        error: error.message
+      }
+    });
+  }
 });
 
 app.get('/weather/:city', getWeather);
