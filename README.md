@@ -98,8 +98,8 @@ npm start
 
 Setelah disimpan (**Ctrl + S**), jalankan perintah ini di terminal untuk mengunggahnya ke GitHub:
 
-```bash
-git add README.md
-git commit -m "docs: add comprehensive README documentation"
-git push origin main
-```[cite: 11]
+## Live Deployment
+- **Base URL:** `https://NAMA_PROJECT_KAMU.vercel.app`
+- **Health Check:** `https://NAMA_PROJECT_KAMU.vercel.app/health`
+- **Sample Weather Endpoint:** `https://NAMA_PROJECT_KAMU.vercel.app/weather/Jakarta`
+
